@@ -1,63 +1,88 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#b5121b">
-  <title>Quick Reference</title>
-  <link rel="stylesheet" href="style.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#08111b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Quick Ref">
+<title>Quick Reference</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg">
+<link rel="apple-touch-icon" href="icon.svg">
+<link rel="stylesheet" href="style.css">
+<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
 </head>
 <body>
-  <header class="app-header">
-    <div class="brand-mark" aria-hidden="true">S</div>
-    <div>
-      <h1>Quick Reference</h1>
-      <p>Personal reference card</p>
+<div id="lock" class="lock">
+  <form id="lockForm" class="lock-card">
+    <img src="icon.svg" alt="" width="56" height="56">
+    <h1>Quick Reference</h1>
+    <p>Enter your Employee ID to unlock.</p>
+    <input id="empInput" type="password" inputmode="numeric" autocomplete="off" placeholder="Employee ID" aria-label="Employee ID" required>
+    <p id="lockErr" class="err" hidden></p>
+    <button class="btn primary" id="unlockBtn">Unlock</button>
+  </form>
+</div>
+
+<div id="app" hidden>
+  <header class="top">
+    <div class="top-row">
+      <h1 id="title">MPP</h1>
+      <span id="count" class="count"></span>
+      <button id="gear" class="icon" aria-label="Settings">⚙</button>
     </div>
-    <button id="importButton" class="icon-button" type="button" aria-label="Import data file" title="Import data">＋</button>
-    <input id="fileInput" type="file" accept=".json,application/json" hidden>
+    <div class="searchrow">
+      <input id="search" type="search" placeholder="Search" aria-label="Search">
+      <select id="sort" aria-label="Sort POGs" hidden></select>
+    </div>
+    <div id="chips" class="chips"></div>
   </header>
-
-  <nav class="tabs" aria-label="Reference lists">
-    <button class="tab active" id="mppTab" type="button" role="tab" aria-selected="true" aria-controls="mppPanel">MPP</button>
-    <button class="tab" id="invTab" type="button" role="tab" aria-selected="false" aria-controls="invPanel">Inv Codes</button>
+  <main id="list" class="list"></main>
+  <button id="fab" class="fab" aria-label="Add POG" hidden>＋</button>
+  <nav class="nav">
+    <button data-tab="mpp" class="on">MPP</button>
+    <button data-tab="inv">Codes</button>
+    <button data-tab="pog">POGs</button>
+    <button data-tab="map">Map</button>
   </nav>
+</div>
 
-  <main>
-    <section id="mppPanel" class="panel" role="tabpanel" aria-labelledby="mppTab">
-      <div class="section-heading">
-        <h2>MPP</h2>
-        <span id="mppCount" class="count">0 items</span>
-      </div>
-      <div id="mppList" class="entry-list">
-        <div class="empty-state">
-          <div class="empty-icon">≡</div>
-          <h3>Your MPP list goes here</h3>
-          <p>Import your private JSON file using the ＋ button above.</p>
-        </div>
-      </div>
-    </section>
+<div id="scrim" class="scrim" hidden></div>
 
-    <section id="invPanel" class="panel" role="tabpanel" aria-labelledby="invTab" hidden>
-      <div class="section-heading">
-        <h2>Inventory Codes</h2>
-        <span id="invCount" class="count">0 codes</span>
-      </div>
-      <div id="invList" class="entry-list">
-        <div class="empty-state">
-          <div class="empty-icon">⌁</div>
-          <h3>Your inventory codes go here</h3>
-          <p>Import your private JSON file using the ＋ button above.</p>
-        </div>
-      </div>
-    </section>
-  </main>
+<form id="addSheet" class="sheet" hidden>
+  <h2>Add POG</h2>
+  <label>POG number<input id="aNum" required inputmode="text" autocomplete="off"></label>
+  <label>POG name<input id="aName" required autocomplete="off"></label>
+  <label>Last updated (optional)<input id="aDate" type="date"></label>
+  <div class="row"><button type="button" class="btn" data-close>Done</button><button class="btn primary">Save POG</button></div>
+</form>
 
-  <footer>
-    <span id="statusMessage" role="status" aria-live="polite">No data imported</span>
-    <button id="clearButton" class="text-button" type="button" hidden>Clear saved data</button>
-  </footer>
+<section id="mapSheet" class="sheet" hidden>
+  <h2 id="msTitle"></h2>
+  <div id="msBody" class="msbody"></div>
+  <div class="row"><button class="btn" data-close>Close</button></div>
+</section>
 
-  <script src="app.js"></script>
+<section id="setSheet" class="sheet" hidden>
+  <h2>Settings</h2>
+  <p id="who" class="muted"></p>
+  <button class="btn wide" id="importBtn">Import MPP &amp; inventory file</button>
+  <button class="btn wide" id="exportBtn">Download POG backup</button>
+  <button class="btn wide" id="importPogBtn">Import POG list (JSON)</button>
+  <button class="btn wide" id="mapBtn">Upload store map</button>
+  <input id="mapFile" type="file" accept=".json,.webp,.png,.jpg,.jpeg,application/json,image/*" multiple hidden>
+  <input id="pogFile" type="file" accept=".json,application/json" hidden>
+  <button class="btn wide" id="clearBtn">Clear local MPP &amp; inventory data</button>
+  <button class="btn wide danger" id="lockBtn">Lock app</button>
+  <input id="file" type="file" accept=".json,application/json" hidden>
+  <div class="row"><button class="btn" data-close>Close</button></div>
+</section>
+
+<div id="toast" class="toast" hidden><span id="toastMsg"></span><button id="toastUndo" hidden>Undo</button></div>
+<script src="app.js"></script>
+<script>if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script>
 </body>
 </html>
