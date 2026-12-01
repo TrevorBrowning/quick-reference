@@ -1,0 +1,51 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isDay(v) {
+      return v == null || (v is string && v.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$'));
+    }
+
+    function okText(v, n) {
+      return v == null || (v is string && v.size() <= n);
+    }
+
+    function okHistory(v) {
+      return v is list && v.size() <= 12;
+    }
+
+    function validPog(d) {
+      return d.keys().hasOnly([
+        'pogNumber', 'pogName', 'description', 'planogram', 'revisionDate',
+        'lastUpdated', 'snoozeUntil', 'notes', 'assignee', 'pinned',
+        'history', 'updatedBy', 'updatedAt'
+      ])
+      && d.pogNumber is string && d.pogNumber.size() > 0 && d.pogNumber.size() <= 32
+      && d.pogName is string && d.pogName.size() > 0 && d.pogName.size() <= 120
+      && (!('description' in d) || okText(d.description, 250))
+      && (!('planogram' in d) || okText(d.planogram, 32))
+      && (!('revisionDate' in d) || isDay(d.revisionDate))
+      && (!('lastUpdated' in d) || isDay(d.lastUpdated))
+      && (!('snoozeUntil' in d) || isDay(d.snoozeUntil))
+      && (!('notes' in d) || okText(d.notes, 500))
+      && (!('assignee' in d) || okText(d.assignee, 32))
+      && (!('pinned' in d) || d.pinned is bool)
+      && (!('history' in d) || okHistory(d.history))
+      && (!('updatedBy' in d) || okText(d.updatedBy, 32))
+      && (!('updatedAt' in d) || d.updatedAt == null || d.updatedAt is number);
+    }
+
+    match /stores/shared/planograms/{pogId} {
+      allow read: if true;
+      allow create, update: if pogId.size() <= 64 && validPog(request.resource.data);
+      allow delete: if true;
+    }
+
+    match /stores/shared/map/{part} {
+      allow read: if true;
+      allow create, update: if part in ['meta', 'extras', 'img0', 'img1', 'img2', 'img3', 'img4', 'img5']
+        && request.resource.size() < 900000;
+      allow delete: if part in ['meta', 'extras', 'img0', 'img1', 'img2', 'img3', 'img4', 'img5'];
+    }
+  }
+}

@@ -1,1 +1,15 @@
-{"name":"Quick Reference","short_name":"Quick Ref","start_url":".","scope":".","display":"standalone","background_color":"#0f8b8d","theme_color":"#0f8b8d","icons":[{"src":"icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]}
+{
+  "name": "Quick Reference",
+  "short_name": "Quick Ref",
+  "start_url": ".",
+  "scope": ".",
+  "display": "standalone",
+  "background_color": "#eef1f5",
+  "theme_color": "#0f8b8d",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }],
+  "shortcuts": [
+    { "name": "POG tracker", "short_name": "POGs", "url": "./#pogs", "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml" }] },
+    { "name": "Store map", "short_name": "Map", "url": "./#map", "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml" }] },
+    { "name": "Add a POG", "short_name": "Add POG", "url": "./#add", "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml" }] }
+  ]
+}
